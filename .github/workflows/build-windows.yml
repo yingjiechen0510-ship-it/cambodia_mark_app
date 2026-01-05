@@ -1,0 +1,39 @@
+name: Build Windows EXE (Cambodia Mark)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout (拉取代码 / checkout)
+        uses: actions/checkout@v4
+
+      - name: Set up Python (安装 Python / setup-python)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps (安装依赖 / install dependencies)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build exe (打包 exe / PyInstaller)
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --clean --windowed --onefile \
+            --name "柬埔寨唛头生成器" \
+            --add-data "AU唛头范本.xlsx;." \
+            --add-data "NZ唛头范本.xlsx;." \
+            mark_app.py
+
+      - name: Upload artifact (上传产物 / artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CambodiaMark-Windows
+          path: dist/柬埔寨唛头生成器.exe
